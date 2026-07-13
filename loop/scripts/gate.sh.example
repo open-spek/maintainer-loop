@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Gate script — the mechanical definition of "done" for one maintainer-loop
+# iteration. Copy to gate.sh and fill in YOUR repo's mandatory pre-commit
+# verification, mirroring your CLAUDE.md/AGENTS.md exactly: same commands,
+# same order, nothing skipped. The prompts reference this script (never the
+# raw commands), so when your gate changes, this is the only file to update.
+#
+# The gate is truth, not the model's opinion: a build iteration may commit
+# ONLY when every step below is green.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+echo "=== gate: format ==="
+{{FORMAT_CMD}}
+
+echo "=== gate: lint ==="
+{{LINT_CMD}}
+
+echo "=== gate: typecheck ==="
+{{TYPECHECK_CMD}}
+
+echo "=== gate: test ==="
+{{TEST_CMD}}
+
+echo "=== gate: build ==="
+{{BUILD_CMD}}
+
+echo "=== gate: ALL GREEN ==="

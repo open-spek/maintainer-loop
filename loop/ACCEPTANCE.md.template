@@ -1,0 +1,10 @@
+# Acceptance Criteria — Milestone <name>
+
+> STUB: planning mode (`loop/PROMPT-PLANNING.md`) rewrites this file from the `loop:queued`
+> queue and `loop/TRIAGE.md` sanitized specs — one functional criterion per queued issue plus
+> the standard Quality / Documentation / Process sections. A human may instead list issues
+> here by hand before planning runs (the human-listed path).
+>
+> The completion sentinel for a milestone is `<LOOP_SENTINEL_PREFIX>-<MILESTONE>-DONE`
+> (see `loop/config/loop.env`); the marker file `.loop/COMPLETE` remains the only
+> authoritative signal.

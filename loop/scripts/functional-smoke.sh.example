@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Functional smoke — the maintainer loop's LAST gate before a milestone may
+# complete. Copy to functional-smoke.sh and implement YOUR product's golden
+# path: the one end-to-end flow that is your product's reason to exist,
+# exercised for real (boot the built artifact, drive the real interface,
+# assert the real output).
+#
+# The mechanical gate (gate.sh) proves the pieces work; this proves the
+# PRODUCT still works after a milestone's combined changes. The class of
+# breakage it catches is exactly the one per-task checks cannot see.
+#
+# Contract (the prompts depend on these properties):
+#   - DETERMINISTIC: a scripted scenario, not an agent improvising. Prefer a
+#     real E2E runner (Playwright, pytest, a curl sequence) over prose.
+#   - SELF-CONTAINED: provision throwaway dependencies yourself (containers,
+#     temp dirs, fixture data) and clean them up on every exit path.
+#     Readiness-check by retrying the REAL operation, not a liveness probe
+#     (probes lie during init/restart windows).
+#   - LOUD ON MISSING PRECONDITIONS: if a dependency this script needs
+#     (a container runtime, a browser) is unavailable, FAIL - never skip.
+#     The loop must not complete a milestone vacuously.
+#   - ISOLATED: dedicated ports and data paths; never reuse an already
+#     running server (a stale local daemon answering your port will silently
+#     absorb the smoke and pass it against the wrong build).
+#
+# Reference implementation (web app + database): the libredb-studio
+# deployment boots its built app on a dedicated port, creates a PostgreSQL
+# connection through the real UI against a throwaway postgres container,
+# runs a SQL query, and asserts the rows render - end to end in ~5 seconds.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+echo "=== functional smoke: preflight ==="
+# {{Check hard preconditions here and exit 1 loudly when missing, e.g.:
+#   docker info >/dev/null 2>&1 || { echo "Docker required" >&2; exit 1; }}}
+
+echo "=== functional smoke: run ==="
+# {{Provision throwaway dependencies, boot the built product on an isolated
+#   port/path, run the scripted golden-path scenario, clean up via trap.}}
+echo "NOT IMPLEMENTED - fill in your product's golden path" >&2
+exit 1

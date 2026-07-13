@@ -1,0 +1,34 @@
+# Handoff
+
+> Orientation only — not authoritative. Authoritative state is
+> `loop/IMPLEMENTATION_PLAN.md` + `loop/PROGRESS.md` + git log.
+
+## Current state
+
+No milestone has run yet — the loop was just scaffolded into this repository. Complete the
+setup checklist printed by `scaffold.sh` (gate.sh, functional-smoke.sh, prompt placeholders,
+labels) before the first run.
+
+## How to run a milestone (generic operation)
+
+```bash
+git checkout main && git pull
+git checkout -b loop/<name>              # dedicated branch, e.g. loop/sweep-1
+./loop/scripts/new-milestone.sh <name>   # archive previous state, reset files, set TRIAGE mode
+git add -A loop && git commit -m "chore(loop): open milestone <name>"
+./loop/scripts/pipeline.sh               # unattended: triage -> planning -> build
+# then, always human: review the branch, push, open the PR
+```
+
+- `pipeline.sh` never pushes; publishing is the human trust gate.
+- Planning mode writes both `IMPLEMENTATION_PLAN.md` and `ACCEPTANCE.md` from the
+  `loop:queued` queue (a human may instead pre-list issues in `ACCEPTANCE.md` before running).
+- The gate is `./loop/scripts/gate.sh` — the single mirror of this repo's mandatory pre-commit
+  verification. When the repo's gate changes, update `gate.sh`; the prompts reference the
+  script, not the commands.
+- Issues labeled `loop:needs-info` / `loop:needs-moderator-action` are never picked up; only a
+  human removing the label changes that.
+
+## Human gates outstanding
+
+(none yet — the loop records them here at milestone close-out)
