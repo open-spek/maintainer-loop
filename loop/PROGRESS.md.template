@@ -33,7 +33,7 @@ Rules:
 
 ## Log
 
-> Earlier milestones are archived under `loop/archive/` (one directory per
+> Earlier milestones are archived under `.loop/archive/` (one directory per
 > milestone). Consult them only when a task genuinely needs that history.
 
 (empty — the loop appends entries here)
