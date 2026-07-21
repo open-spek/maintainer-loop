@@ -1,7 +1,7 @@
 # Handoff
 
 > Orientation only — not authoritative. Authoritative state is
-> `loop/IMPLEMENTATION_PLAN.md` + `loop/PROGRESS.md` + git log.
+> `.loop/IMPLEMENTATION_PLAN.md` + `.loop/PROGRESS.md` + git log.
 
 ## Current state
 
@@ -14,12 +14,14 @@ labels) before the first run.
 ```bash
 git checkout main && git pull
 git checkout -b loop/<name>              # dedicated branch, e.g. loop/sweep-1
-./loop/scripts/new-milestone.sh <name>   # archive previous state, reset files, set TRIAGE mode
-git add -A loop && git commit -m "chore(loop): open milestone <name>"
+./loop/scripts/new-milestone.sh <name>   # seed/reset the live state under .loop/ from loop/*.template
 ./loop/scripts/pipeline.sh               # unattended: triage -> planning -> build
 # then, always human: review the branch, push, open the PR
 ```
 
+- Live working files (`.loop/PROGRESS.md`, `.loop/TRIAGE.md`, `.loop/config/loop.env`, `.loop/archive/`)
+  are gitignored and seeded from `loop/*.template`, so opening a milestone needs no bookkeeping commit
+  and the loop's own churn never lands in a feature PR.
 - `pipeline.sh` never pushes; publishing is the human trust gate.
 - Planning mode writes both `IMPLEMENTATION_PLAN.md` and `ACCEPTANCE.md` from the
   `loop:queued` queue (a human may instead pre-list issues in `ACCEPTANCE.md` before running).

@@ -63,15 +63,16 @@ git clone https://github.com/open-spek/maintainer-loop.git
 cd /path/to/your-repo
 # follow the printed setup checklist: gate.sh, functional-smoke.sh,
 # prompt placeholders, ./loop/scripts/setup-labels.sh
-git checkout -b loop/sweep-1 && ./loop/scripts/new-milestone.sh sweep-1
 git add -A loop .claude .gitignore && git commit -m "chore(loop): install maintainer loop"
+git checkout -b loop/sweep-1
+./loop/scripts/new-milestone.sh sweep-1   # seeds .loop/ (gitignored) from loop/*.template
 ./loop/scripts/pipeline.sh
 # when it finishes: review the branch, push, open the PR (always human)
 ```
 
 **Containment is the only safety boundary.** Unattended agents run with permission bypass:
 use a sandbox (container/VM/dedicated machine), a dedicated branch, a clean tree, iteration
-caps, and the tool blocks in `loop/config/loop.env`. Read the containment section of
+caps, and the tool blocks in `.loop/config/loop.env`. Read the containment section of
 [`loop/LOOP-ENGINEERING.md`](loop/LOOP-ENGINEERING.md) before the first run.
 
 ## What's in the box
@@ -81,10 +82,10 @@ caps, and the tool blocks in `loop/config/loop.env`. Read the containment sectio
 | `loop/PROMPT-TRIAGE.md.template` / `PROMPT-PLANNING.md.template` / `PROMPT.md.template` | The three mode prompts — the agent's only instruction source |
 | `loop/LOOP-ENGINEERING.md` | Operating discipline: honesty contract, untrusted-input firewall, modes, error handling, containment |
 | `loop/SCENARIOS.md` | 24 written use cases incl. adversarial inputs (descriptive, precedent-grounded) |
-| `loop/TRIAGE.md.template` + state templates (`PROGRESS`, `HANDOFF`, `ACCEPTANCE`, `IMPLEMENTATION_PLAN`) | The loop's file-backed memory |
+| `loop/TRIAGE.md.template` + state templates (`PROGRESS`, `HANDOFF`, `ACCEPTANCE`, `IMPLEMENTATION_PLAN`) | Pristine seeds for the loop's file-backed memory; `new-milestone.sh` copies them into the gitignored `.loop/` |
 | `loop/scripts/loop.sh` | Fresh-context iteration runner (agent-agnostic; Claude Code wired by default) |
 | `loop/scripts/pipeline.sh` | Unattended triage → planning → build with stage contracts |
-| `loop/scripts/new-milestone.sh` | Milestone opening: archive rotation + state reset |
+| `loop/scripts/new-milestone.sh` | Milestone opening: seed/reset the gitignored `.loop/` live state from `loop/*.template` (archive rotation on reset) |
 | `loop/scripts/setup-labels.sh` | Idempotent `loop:*` label taxonomy |
 | `loop/scripts/gate.sh.example` | YOUR mandatory pre-commit verification (fill in) |
 | `loop/scripts/functional-smoke.sh.example` | YOUR product's golden path (fill in; contract in header) |
@@ -93,6 +94,13 @@ caps, and the tool blocks in `loop/config/loop.env`. Read the containment sectio
 
 The template contains **no application code** — only prompts, documentation, and scripts
 that drive the agent.
+
+**Tracked scaffold vs live state.** Everything above installs under the target's tracked `loop/`
+(prompts, `*.template` seeds, scripts, docs). The loop's *live* working files — `PROGRESS.md`,
+`TRIAGE.md`, `ACCEPTANCE.md`, `IMPLEMENTATION_PLAN.md`, `HANDOFF.md`, `config/loop.env`, and
+`archive/` — live under the gitignored `.loop/`, seeded from the templates by `new-milestone.sh`.
+That separation is deliberate: a feature or contributor PR can never carry the loop's own
+bookkeeping churn.
 
 ## Relationship to Open-Spek
 

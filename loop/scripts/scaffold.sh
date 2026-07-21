@@ -6,8 +6,12 @@
 # this one drops the maintenance machinery into a codebase that already has
 # code, tests, and an issue tracker:
 #
-#   <target>/loop/                 prompts, state files, runner scripts, docs
+#   <target>/loop/                 prompts, state-file templates, runner scripts, docs
 #   <target>/.claude/agents/       loop-reviewer + loop-judge subagents
+#
+# Live working state is seeded into the gitignored <target>/.loop/ by
+# new-milestone.sh (from loop/*.template) - never committed, so a feature PR
+# cannot carry loop bookkeeping.
 #
 # Substitutes machine-known placeholders ({{PROJECT_NAME}}, {{SENTINEL_PREFIX}}).
 # Human-fill placeholders ({{TEST_CONVENTIONS_HINT: ...}}, {{PROJECT_PHILOSOPHY:
@@ -51,10 +55,17 @@ copy_template() {
     "$src" > "$dest"
 }
 
-# Prompts and state files: strip the .template suffix.
-for f in PROMPT.md PROMPT-TRIAGE.md PROMPT-PLANNING.md TRIAGE.md PROGRESS.md \
-  HANDOFF.md ACCEPTANCE.md IMPLEMENTATION_PLAN.md; do
+# Prompts: live instruction files the agent reads directly (project-filled, tracked).
+for f in PROMPT.md PROMPT-TRIAGE.md PROMPT-PLANNING.md; do
   copy_template "$TEMPLATE_ROOT/loop/$f.template" "$TARGET/loop/$f"
+done
+
+# State-file templates: the single source of truth for a milestone's live working
+# files. Kept as *.template (project placeholders filled) and NOT copied to live
+# loop/*.md - new-milestone.sh seeds them into the gitignored .loop/ instead, so
+# loop bookkeeping never lands in a tracked feature PR.
+for f in TRIAGE PROGRESS HANDOFF ACCEPTANCE IMPLEMENTATION_PLAN; do
+  copy_template "$TEMPLATE_ROOT/loop/$f.md.template" "$TARGET/loop/$f.md.template"
 done
 
 # Docs travel as-is (descriptive; reference-deployment precedents noted inside).
@@ -71,7 +82,7 @@ cp "$TEMPLATE_ROOT/loop/scripts/functional-smoke.sh.example" \
   "$TARGET/loop/scripts/functional-smoke.sh.example"
 chmod +x "$TARGET"/loop/scripts/*.sh
 
-copy_template "$TEMPLATE_ROOT/loop/config/loop.env.example" "$TARGET/loop/config/loop.env"
+copy_template "$TEMPLATE_ROOT/loop/config/loop.env.example" "$TARGET/loop/config/loop.env.example"
 
 # Reviewer/judge subagents (Claude Code layout; adapt for other agents).
 copy_template "$TEMPLATE_ROOT/.claude/agents/loop-reviewer.md.template" \
@@ -98,13 +109,15 @@ Setup checklist (human, before the first run):
      {{PROJECT_PHILOSOPHY}}) and .claude/agents/loop-reviewer.md
      ({{PROJECT_CONVENTION_CHECKS}}).
   4. Run ./loop/scripts/setup-labels.sh (creates the loop:* label taxonomy).
-  5. Review loop/config/loop.env (agent command, tool blocks, limits).
+  5. Review loop/config/loop.env.example (agent command, tool blocks, limits);
+     new-milestone.sh seeds the live .loop/config/loop.env from it.
   6. Read loop/LOOP-ENGINEERING.md end to end - especially the containment
      section: unattended agents need a sandbox, a dedicated branch, and a
      clean tree.
 
-First run:
-  git checkout -b loop/<milestone> && ./loop/scripts/new-milestone.sh <milestone>
+Commit the scaffold, then run the first milestone:
   git add -A loop .claude .gitignore && git commit -m "chore(loop): install maintainer loop"
+  git checkout -b loop/<milestone>
+  ./loop/scripts/new-milestone.sh <milestone>   # seeds .loop/ (gitignored) from loop/*.template
   ./loop/scripts/pipeline.sh
 EOF
